@@ -43,7 +43,7 @@
       "react-app/jest"
     ]
   },
-  "proxy": "https://askmoreapp.herokuapp.com/",
+  "proxy": "https://ask-more-687e5780e465.herokuapp.com/",
   "browserslist": {
     "production": [
       ">0.2%",
