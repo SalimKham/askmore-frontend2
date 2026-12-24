@@ -43,7 +43,6 @@
       "react-app/jest"
     ]
   },
- // "proxy": "http://localhost:8080/",
   "proxy": "https://ask-more-687e5780e465.herokuapp.com/",
   "browserslist": {
     "production": [
