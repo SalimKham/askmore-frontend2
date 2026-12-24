@@ -2,7 +2,7 @@
 import { GET_CHAT_MESSAGES, SEND_CHAT_MESSAGE } from "../actions/types";
 
 const initialState = {
-    list: {},
+    list: [],
 };
 
 export default function (state = initialState, action) {

@@ -40,44 +40,51 @@ class Login extends Component {
     render() {
         const { errors } = this.state;
         return (
-            <div>
-                <div class="wrapper fadeInDown">
-                    <div id="formContent" >
-                        <h2 >Log in</h2>
-                        {errors.username && <div class="alert alert-danger">
-                            {errors.username} OR  {errors.password}
-                        </div>}
-                        {errors.error && <div class="alert alert-danger">
-                            {errors.error}
-                        </div>}
-                        <form  onSubmit={this.onSubmit}>
-                              
-                            <input type="text" class="fadeIn third" name="username" placeholder="user name"
-                                value={this.state.username}
-                                onChange={this.onChange}
-                            />
-                            <br/>
-                            <input type="password" class="fadeIn third" name="password" placeholder="password"
-                                value={this.state.password}
-                                onChange={this.onChange}
-                            />
-   
-                            <div className="btn-group  align-center">
-                                <Link to="/" className="btn bg-danger text-white">Cancel</Link>
-                                <button type="submit" className="btn text-white" style={{backgroundColor:'#12B800'}} >Login </button>
+            <div className="container py-5">
+                <div className="row justify-content-center">
+                    <div className="col-sm-9 col-md-7 col-lg-5 col-xl-4 fadeInDown">
+                        <div className="card border-0 shadow-lg rounded-4">
+                            <div className="card-body p-4 p-md-5">
+                                <h2 className="fw-bold text-center mb-1">Log in</h2>
+                                <p className="text-muted text-center mb-4">Welcome back to Ask More</p>
+
+                                {(errors.username || errors.password) && (
+                                    <div className="alert alert-danger" role="alert">
+                                        {errors.username && <div>{errors.username}</div>}
+                                        {errors.password && <div>{errors.password}</div>}
+                                    </div>
+                                )}
+                                {errors.error && <div className="alert alert-danger" role="alert">{errors.error}</div>}
+
+                                <form onSubmit={this.onSubmit}>
+                                    <div className="form-floating mb-3">
+                                        <input type="text" id="username" className="form-control" name="username" placeholder="Username" autoComplete="username"
+                                               value={this.state.username} onChange={this.onChange} />
+                                        <label htmlFor="username">Username</label>
+                                    </div>
+                                    <div className="form-floating mb-2">
+                                        <input type="password" id="password" className="form-control" name="password" placeholder="Password" autoComplete="current-password"
+                                               value={this.state.password} onChange={this.onChange} />
+                                        <label htmlFor="password">Password</label>
+                                    </div>
+                                    <div className="text-end mb-4">
+                                        <Link to="" className="small text-muted text-decoration-none">Forgot password?</Link>
+                                    </div>
+                                    <div className="d-grid gap-2">
+                                        <button type="submit" className="btn btn-add btn-lg rounded-pill">Log in</button>
+                                        <Link to="/" className="btn btn-link text-secondary text-decoration-none">Cancel</Link>
+                                    </div>
+                                </form>
+
+                                <hr />
+                                <p className="text-center small mb-0">
+                                    Don't have an account?{' '}
+                                    <Link to="/register" className="fw-semibold text-decoration-none" style={{ color: 'var(--color-add)' }}>Sign up</Link>
+                                </p>
                             </div>
-                        </form>
-
-
-                        <div id="formFooter" >
-                            <Link class="underlineHover " style={{textDecoration:'none', color:'black'}} to="">Forgot Password?</Link>
-                            <Link class="underlineHover" style={{textDecoration:'none', color:'black'}}  to="/register">Sign up</Link>
                         </div>
-
                     </div>
                 </div>
-
-
             </div>
         )
     }

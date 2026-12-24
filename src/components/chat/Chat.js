@@ -11,7 +11,6 @@ import './Chat.css';
 const DEFAULT_AVATAR = "/images/no-avatar.th.png";
 const EMOJI_RUN = /(?:[#*0-9]\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u200D\uFE0F\u{E0020}-\u{E007F}])+/gu;
 
-// Converts emojis to the sp_start_...sp_end_ format that showMessage() reads
 const encodeEmojis = text => text.replace(EMOJI_RUN, run =>
     "sp_start_" + Array.from(run, c => c.codePointAt(0).toString(16)).join("-") + "sp_end_");
 
@@ -56,7 +55,7 @@ class Chat extends Component {
             return <li className="list-group-item text-muted text-center small py-4">No users found</li>;
         }
 
-        return users.map(user => (
+        return users?.map(user => (
             <li key={user[0]} className="list-group-item list-group-item-action p-0">
                 <button type="button" className="chat-user d-flex align-items-center gap-2 w-100 px-3 py-2"
                         onClick={this.setChatBoxUser.bind(this, { username: user[1], id: user[0], state: user[3], photo: avatarUrl(user[5]) })}>
@@ -106,7 +105,7 @@ class Chat extends Component {
         this.setState(prev => ({ message: prev.message + emoji }));
     }
     createMessagesList() {
-        const list = this.props.chat.list || [];
+        const list = this.props.chat?.list?.length ?   this.props.chat?.list : [];
         const { user } = this.props.currentUser;
         const myPhoto = avatarUrl(user && user.photo);
 
@@ -150,7 +149,6 @@ class Chat extends Component {
         this.setState({ [e.target.name]: e.target.value });
     }
     onKeyDown(e) {
-        // Enter sends, Shift+Enter adds a new line
         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
             this.onSubmit();
@@ -167,7 +165,6 @@ class Chat extends Component {
         this.setState({ message: "", show_emoji: false });
     }
     scrollToBottom = () => {
-        // Scrolls only the message list, not the whole page
         if (this.messageList)
             this.messageList.scrollTop = this.messageList.scrollHeight;
     }

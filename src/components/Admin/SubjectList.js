@@ -1,7 +1,8 @@
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 
-import { archiveField, addSubject, deleteSubject, getFieldList, getSubjectList } from '../../actions/AdminAction';
+import { addSubject, deleteSubject, getFieldList, getSubjectList } from '../../actions/AdminAction';
+import 'bootstrap-icons/font/bootstrap-icons.css';
 
 
 
@@ -35,101 +36,68 @@ class SubjectList extends Component {
         this.props.deleteSubject(id);
 
     }
-    archiveToggle(id, index) {
-        this.props.archiveField(id, index);
-    }
-
     createSubjectList() {
-        let listItems = [];
         const list = this.props.user.subjectList;
-        if (list.length > 0) {
-            
-            list.map(subject => {
-                listItems.push(
-                    <tr  >
 
-                        <td className="text-center">{subject.field.name}</td>
-                        <td className="text-center">{subject.id}</td>
-                        <td className="text-center">{subject.name}</td>
-                        <td className="text-center">{subject.description}</td>
-                        <td className="text-center"> <button className="btn btn-danger btn-sm" onClick={this.deleteSubject.bind(this, subject.id)}>delete</button>
-                        </td>
-                    </tr>
-                )
-                
-                return null
-            })
+        if (list.length === 0) {
+            return (
+                <tr>
+                    <td colSpan="5" className="text-center text-muted py-5">
+                        <i className="bi bi-journal-bookmark display-6 d-block mb-2"></i>
+                        No subjects yet
+                    </td>
+                </tr>
+            );
         }
-        return listItems;
 
+        return list.map(subject => (
+            <tr key={subject.id}>
+                <td className="text-muted">{subject.id}</td>
+                <td className="fw-semibold">{subject.name}</td>
+                <td><span className="badge rounded-pill bg-light text-dark border">{subject.field?.name}</span></td>
+                <td>{subject.description}</td>
+                <td className="text-end">
+                    <button type="button" className="btn btn-sm btn-outline-danger rounded-pill px-3" onClick={this.deleteSubject.bind(this, subject.id)}>
+                        <i className="bi bi-trash me-1"></i>Delete
+                    </button>
+                </td>
+            </tr>
+        ));
     }
+
     createSelectField() {
-        const list = this.props.user.fieldList;
-        let listItems = [];
-        if (list.length > 0) {
-            list.map(field => {
-                listItems.push(
-                    <option value={field.id}>{field.name}</option>
-                )
-                return ''
-            })
-        }
-        return listItems;
-
-
+        return this.props.user.fieldList.map(field => <option key={field.id} value={field.id}>{field.name}</option>);
     }
+
     createField() {
         const { errors } = this.state;
         return (
-
-            <div style={{ border: "solid 1px #51D5E5" , width:"50%"}} >
-                <h3 className="text-center bold italic"> New Subject</h3>
-
+            <div className="bg-light rounded-3 p-3 mb-3">
+                <h6 className="fw-bold mb-3">New subject</h6>
+                {errors.error && <div className="alert alert-danger" role="alert">{errors.error}</div>}
+                {errors.result && <div className="alert alert-success" role="alert">{errors.result}</div>}
                 <form onSubmit={this.onSubmit}>
-                    {errors.error ? <div className="alert alert-danger" role="alert"> {errors.error} </div> : ""}
-                    {errors.result ? <div className="alert alert-success" role="alert"> {errors.result} </div> : ""}
-                    <div class="input-groupe">
-                        <div class="inputs">
-                            <label>Field</label>
-                            <select name="field"
-                                value={this.state.field}
-                                onChange={this.onChange}
-                                onClick={this.onChange}>
-                                {this.createSelectField()}
-                            </select>
-                        </div>
+                    <div className="mb-3">
+                        <select className="form-select" name="field" aria-label="Field" required value={this.state.field} onChange={this.onChange}>
+                            <option value="" disabled>Choose a field</option>
+                            {this.createSelectField()}
+                        </select>
                     </div>
-
-                    <div className="input-groupe">
-                        <div class="inputs">
-
-                            <input type="text" name="name" placeholder="Subject name"
-                                min-length="3"
-                                value={this.state.name}
-                                onChange={this.onChange} />
-                            <small>e.g : Spring Security</small>
-                        </div>
-
+                    <div className="mb-3">
+                        <input type="text" className="form-control" name="name" placeholder="Subject name" aria-label="Subject name" required minLength="3"
+                               value={this.state.name} onChange={this.onChange} />
+                        <div className="form-text">e.g. Spring Security</div>
                     </div>
-                    <div class="input-groupe">
-                        <div class="inputs">
-                            <textarea name="descr" placeholder="Description..." min-length="5"
-                                value={this.state.descr}
-                                onChange={this.onChange}></textarea>
-                        </div>
+                    <div className="mb-3">
+                        <textarea className="form-control" name="descr" rows="3" placeholder="Description" aria-label="Description" required minLength="5"
+                                  value={this.state.descr} onChange={this.onChange}></textarea>
                     </div>
-
-                 
-                    <div class="input-groupe btn">
-                        <input type="reset" value="Cancel" onClick={this.showForm.bind(this, false)} />
-                        <input type="submit" value="save"  onClick={this.onSubmit} />
+                    <div className="d-flex justify-content-end gap-2">
+                        <button type="button" className="btn btn-link text-secondary text-decoration-none" onClick={this.showForm.bind(this, false)}>Cancel</button>
+                        <button type="submit" className="btn btn-add rounded-pill px-4">Save</button>
                     </div>
-
-
                 </form>
-
             </div>
-
         )
     }
 
@@ -152,62 +120,42 @@ class SubjectList extends Component {
             "name": this.state.name,
             "descr": this.state.descr
         }
-        console.log(newSubject + " field id " + this.state.field);
         this.props.addSubject(this.state.field, newSubject);
     }
     onChange(e) {
         this.setState({ [e.target.name]: e.target.value })
     }
     render() {
-
-
         return (
-            <section class="home_banner_area">
-
-                <div class="banner_inner">
-
-
-                    <div class="container" >
-                        {this.state.showForm && this.createField()}
-
-                        <div class="row" >
-                            <div class="col-lg-12">
-
-                                <h3 className="text-center bold italic"> List of Subjects</h3>
-
-
-                                <div><button class="btn btn-primary btn-md" onClick={this.showForm.bind(this, true)}>Add </button></div>
-                                <div class="table-wrapper-scroll-y my-custom-scrollbar">
-                                    <table class="table table-striped w-table-fixed">
-
-                                        <thead>
-                                            <tr>
-
-                                                <th className="text-center">Field</th>
-                                                <th className="text-center">Subject ID</th>
-                                                <th className="text-center">name</th>
-                                                <th className="text-center">Description</th>
-                                                <th className="text-center">Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-
-                                            {this.createSubjectList()}
-
-
-
-
-                                        </tbody>
-
-
-                                    </table>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div>
+                <div className="d-flex justify-content-between align-items-center mb-3">
+                    <h5 className="fw-bold mb-0">Subjects</h5>
+                    {!this.state.showForm && (
+                        <button type="button" className="btn btn-add rounded-pill px-3" onClick={this.showForm.bind(this, true)}>
+                            <i className="bi bi-plus-lg me-2"></i>Add subject
+                        </button>
+                    )}
                 </div>
-            </section>
+
+                {this.state.showForm && this.createField()}
+
+                <div className="table-responsive">
+                    <table className="table table-hover align-middle mb-0">
+                        <thead className="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Field</th>
+                            <th>Description</th>
+                            <th className="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        {this.createSubjectList()}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         )
     }
 }
@@ -217,4 +165,4 @@ const mapStateToProps = state => ({
     user: state.admin
 });
 
-export default connect(mapStateToProps, { addSubject, deleteSubject, archiveField, getSubjectList, getFieldList })(SubjectList);
+export default connect(mapStateToProps, { addSubject, deleteSubject, getSubjectList, getFieldList })(SubjectList);
