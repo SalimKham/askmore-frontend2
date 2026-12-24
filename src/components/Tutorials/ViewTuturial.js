@@ -58,9 +58,14 @@ class ViewTuturial extends Component {
                 <div className="container" >
                     <div className="row" >
                         <div className="col-lg-12">
-                            <div class="input-groupe btn-top align-right">
-                                <Link to="/tutorials" class="arrowLeft left">Return to Tutorials list </Link>
-                                <a href="" class="arrowRight"></a>
+                            <div className="d-flex justify-content-start mb-3">
+                                <Link
+                                    to="/tutorials"
+                                    className="btn btn-outline-secondary rounded-pill d-inline-flex align-items-center gap-2 px-4 fw-semibold shadow-sm"
+                                >
+                                    <i className="bi bi-arrow-left"></i>
+                                    Back to tutorials
+                                </Link>
                             </div>
              <div class="alert alert-danger">
               
@@ -81,12 +86,16 @@ class ViewTuturial extends Component {
 
         return (
             
-                    <div className="container" >
+                    <div className="container py-4" >
                         <div className="row" >
                             <div className="col">
-                                <div class="d-flex flex-row   justify-content-start  ">
-                                    <Link to="/tutorials/1" class="arrowLeft" style={{padding:'5px 0',color:'black'}}>Return to Tutorials list </Link>
-                                   
+                                <div className="d-flex justify-content-start mb-3">
+                                    <Link
+                                        to="/tutorials/1"
+                                        className=" arrowLeft btn   d-inline-flex  gap-2 shadow-sm"
+                                    >
+                                        Back to tutorials
+                                    </Link>
                                 </div>
                                 <h3 className="badge text-dark" style={{backgroundColor:'#13be00',padding:'8px 3px',borderLeft:'10px solid black'}}>
                                         Category : <b class="text-white p-2">{TutorialInfo.subjectName}</b>     

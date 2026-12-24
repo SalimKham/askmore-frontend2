@@ -1,5 +1,3 @@
-/* eslint-disable jsx-a11y/anchor-has-content */
-/* eslint-disable jsx-a11y/anchor-is-valid */
 import React, { Component } from 'react';
 import { connect } from 'react-redux';
 import { getUserList } from '../../actions/userActions';
@@ -7,6 +5,21 @@ import { senMessage, getMessages } from '../../actions/ChatActions';
 import { SERVER_URL } from '../../actions/types';
 import 'emoji-mart/css/emoji-mart.css'
 import { Picker } from 'emoji-mart'
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import './Chat.css';
+
+const DEFAULT_AVATAR = "/images/no-avatar.th.png";
+const EMOJI_RUN = /(?:[#*0-9]\uFE0F?\u20E3|[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u200D\uFE0F\u{E0020}-\u{E007F}])+/gu;
+
+// Converts emojis to the sp_start_...sp_end_ format that showMessage() reads
+const encodeEmojis = text => text.replace(EMOJI_RUN, run =>
+    "sp_start_" + Array.from(run, c => c.codePointAt(0).toString(16)).join("-") + "sp_end_");
+
+const avatarUrl = photo => {
+    if (!photo) return DEFAULT_AVATAR;
+    const first = photo.split(" ")[0];
+    return first.startsWith("http") ? first : SERVER_URL + first;
+};
 
 class Chat extends Component {
 
@@ -18,14 +31,14 @@ class Chat extends Component {
             show_chat_box: false,
             minimize_chat_box: false,
             chat_box_user: {},
-            lastRef: 0,
             message: "",
-            messageToSend: "",
+            search: "",
         }
         this.minimizeChatBox = this.minimizeChatBox.bind(this);
         this.onChange = this.onChange.bind(this);
         this.onSubmit = this.onSubmit.bind(this);
         this.createChatBox = this.createChatBox.bind(this);
+        this.onKeyDown = this.onKeyDown.bind(this);
 
     }
     showOrHideEmojis() {
@@ -36,24 +49,25 @@ class Chat extends Component {
         this.props.getMessages(user.id);
     }
     createUsersList() {
-        let listItems = [];
-        const list = this.props.user.userList;
-        if (list.length > 0) {
+        const search = this.state.search.trim().toLowerCase();
+        const users = (this.props.user.userList || []).filter(user => String(user[1]).toLowerCase().includes(search));
 
-            list.map(user => {
-                listItems.push(
-                    <li id="" style={{ backgroundColor: "#616161", color: "white" }} onClick={this.setChatBoxUser.bind(this, { username: user[1], id: user[0], state: user[3], photo: (user[5] ? (user[5].split(" ")[0]) : "/images/no-avatar.th.png") })}>
-                        <span class={user[3] === 2 ? "online" : "offline"}></span>
-                        {user[1]}
-
-                    </li>
-
-                )
-               return null
-            })
-
+        if (users.length === 0) {
+            return <li className="list-group-item text-muted text-center small py-4">No users found</li>;
         }
-        return listItems;
+
+        return users.map(user => (
+            <li key={user[0]} className="list-group-item list-group-item-action p-0">
+                <button type="button" className="chat-user d-flex align-items-center gap-2 w-100 px-3 py-2"
+                        onClick={this.setChatBoxUser.bind(this, { username: user[1], id: user[0], state: user[3], photo: avatarUrl(user[5]) })}>
+                    <span className="position-relative">
+                        <img alt="" className="chat-avatar rounded-circle" src={avatarUrl(user[5])} />
+                        <span className={"chat-status chat-status-badge " + (user[3] === 2 ? "online" : "")}></span>
+                    </span>
+                    <span className="text-truncate">{user[1]}</span>
+                </button>
+            </li>
+        ));
     }
     showMessage(message) {
         let message_array = message.split("sp_start_");
@@ -88,52 +102,31 @@ class Chat extends Component {
 
     }
     addEmoji = (e) => {
-        let emojiPic = "";
-        if (e.unified.length <= 5) {
-            emojiPic = String.fromCodePoint(`0x${e.unified}`)
-
-        } else {
-            let sym = e.unified.split('-')
-            let codesArray = []
-            sym.forEach(el => codesArray.push('0x' + el))
-            emojiPic = String.fromCodePoint(...codesArray)
-
-        }
-
-        this.setState({
-            message: this.state.message + emojiPic, messageToSend: this.state.messageToSend + "sp_start_" + e.unified + "sp_end_"
-        })
+        const emoji = String.fromCodePoint(...e.unified.split('-').map(code => parseInt(code, 16)));
+        this.setState(prev => ({ message: prev.message + emoji }));
     }
     createMessagesList() {
-        let listItems = [];
-        const list = this.props.chat.list;
-        const photo = (this.props.currentUser.user && this.props.currentUser.user.photo) ? (SERVER_URL + this.props.currentUser.user.photo.split(" ")[0]) : "/images/no-avatar.th.png"
-        if (list.length > 0) {
-            let index = 1;
-            list.map(message => {
-                const re = index === list.length ? 100 : 0;
-                if ("" + message[2] === this.props.currentUser.user.id) {
-                    listItems.push(
-                        <li ref={re}><img alt='' src={photo} class="avatar" /><div class="block  content" style={{ width: "250px" }}><span>at {message[4].split(".")[0]} {message[5] && <b class="right">&#10004;&#10004;</b>}</span>
-                            <p className="wrapper">{this.showMessage(message[1])}</p>
+        const list = this.props.chat.list || [];
+        const { user } = this.props.currentUser;
+        const myPhoto = avatarUrl(user && user.photo);
+
+        return list?.map((message, index) => {
+            const mine = "" + message[2] === user.id;
+            return (
+                <div key={index} className={"d-flex align-items-end gap-2 mb-3" + (mine ? " flex-row-reverse" : "")}>
+                    <img alt="" className="chat-avatar chat-avatar-sm rounded-circle" src={mine ? myPhoto : this.state.chat_box_user.photo} />
+                    <div className={"chat-message" + (mine ? " text-end" : "")}>
+                        <div className={"chat-bubble text-start " + (mine ? "mine" : "theirs")}>
+                            {this.showMessage(message[1])}
                         </div>
-                        </li>
-                    )
-                } else {
-                    listItems.push(
-                        <li ref={re}><div class="block  content" style={{ width: "250px", borderColor: "#0038AD" }}><span>at {message[4].split(".")[0]} </span>
-                            <p className="wrapper">{this.showMessage(message[1])}</p>
-                        </div><img alt='' src={this.state.chat_box_user.photo} class="avatar" />
-                        </li>
-
-                    )
-                }
-
-                index++;
-                return 0
-            })
-        }
-        return listItems;
+                        <div className="small text-muted mt-1">
+                            {message[4].split(".")[0]}
+                            {mine && message[5] && <i className="bi bi-check2-all ms-1"></i>}
+                        </div>
+                    </div>
+                </div>
+            );
+        });
     }
     componentDidMount() {
         this.interval = setInterval(() => this.updateMessages(), 5000);
@@ -154,95 +147,121 @@ class Chat extends Component {
         this.setState({ minimize_chat_box: !this.state.minimize_chat_box , show_emoji:false })
     }
     onChange(e) {
-        if(e.target.value.indexOf("\n")!==-1){
-          this.onSubmit();
-          return;
+        this.setState({ [e.target.name]: e.target.value });
+    }
+    onKeyDown(e) {
+        // Enter sends, Shift+Enter adds a new line
+        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            this.onSubmit();
         }
-        let value = e.target.value;
-        this.setState({ [e.target.name]: value, messageToSend: this.state.messageToSend + value.substring(value.length - 1, value.length) });
-      
     }
     onSubmit() {
-        if(!this.state.messageToSend  ||this.state.messageToSend.length === 0)
-          return;
-        const messageToSend = {
-            "content": this.state.messageToSend,
+        if (!this.state.message.trim())
+            return;
+        this.props.senMessage({
+            "content": encodeEmojis(this.state.message),
             "sender": this.props.currentUser.user.id,
             "receiver": this.state.chat_box_user.id
-        }
-        this.props.senMessage(messageToSend);
-        this.setState({ message: ""  , messageToSend:""});
+        });
+        this.setState({ message: "", show_emoji: false });
     }
     scrollToBottom = () => {
-        if (this.messagesEnd)
-            this.messagesEnd.scrollIntoView({  });
+        // Scrolls only the message list, not the whole page
+        if (this.messageList)
+            this.messageList.scrollTop = this.messageList.scrollHeight;
     }
 
     closeChatBox() {
         this.setState({ show_chat_box: false , show_emoji:false });
     }
 
-    componentDidUpdate() {
-        this.scrollToBottom();
+    componentDidUpdate(prevProps, prevState) {
+        const count = props => (props.chat.list || []).length;
+        if (count(prevProps) !== count(this.props)
+            || prevState.chat_box_user.id !== this.state.chat_box_user.id
+            || prevState.show_chat_box !== this.state.show_chat_box
+            || prevState.minimize_chat_box !== this.state.minimize_chat_box) {
+            this.scrollToBottom();
+        }
     }
 
     createChatBox() {
-        const result =
-            <div id="chat_box" style={{ width: "350px" }}>
-                <div class="title" onClick={this.minimizeChatBox} style={{ backgroundColor: "black", color: "white" }}><span id="state" class={this.state.chat_box_user.state === 2 ? "online" : "offline"}></span>{this.state.chat_box_user.username}<a style={{ backgroundColor: "white" }} onClick={this.closeChatBox.bind(this)} class="remove" ></a><a style={{ backgroundColor: "white" }} onClick={this.minimizeChatBox} class="hide" ></a></div>
-                {!this.state.minimize_chat_box && <div class="box_body">
-                    <div class="msg_list"><a href="#" class="more">view more</a><ul style={{ overflowY: "auto" }}>
-                        {this.createMessagesList()}
-                        <div style={{ float: "left", clear: "both" }}
-                            ref={(el) => { this.messagesEnd = el; }}>
-                        </div>
-                    </ul><div class="clear"></div></div>
-                    <div class="send_msg"><textarea name="message" value={this.state.message}
-                        onChange={this.onChange}
-                    ></textarea>
+        const { chat_box_user, minimize_chat_box, show_emoji, message } = this.state;
+        const online = chat_box_user.state === 2;
 
-                        <div className="col-md-12  text-right ">
-                            <button type="submit" className="btn btn-success btn-sm" onClick={this.onSubmit} style={{color:'white',backgroundColor:'#12B800'}}> Send </button>
-                            <button  className="btn btn-primary btn-sm float-end bg-dark" onClick={this.showOrHideEmojis.bind(this)} > Emoji </button>
-                        </div>
+        return (
+            <div className="card chat-window shadow-lg">
+                <div className="card-header chat-header d-flex align-items-center gap-2">
+                    <img alt="" className="chat-avatar chat-avatar-sm rounded-circle" src={chat_box_user.photo} />
+                    <div className="flex-grow-1 text-truncate lh-sm">
+                        <div className="fw-semibold text-truncate">{chat_box_user.username}</div>
+                        <small className="text-white-50">
+                            <span className={"chat-status me-1 " + (online ? "online" : "")}></span>
+                            {online ? "Online" : "Offline"}
+                        </small>
+                    </div>
+                    <button type="button" className="chat-icon-btn" onClick={this.minimizeChatBox} aria-label={minimize_chat_box ? "Expand chat" : "Minimize chat"}>
+                        <i className={"bi " + (minimize_chat_box ? "bi-chevron-up" : "bi-dash-lg")}></i>
+                    </button>
+                    <button type="button" className="chat-icon-btn" onClick={this.closeChatBox.bind(this)} aria-label="Close chat">
+                        <i className="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                {!minimize_chat_box && <>
+                    <div className="card-body chat-messages" ref={el => { this.messageList = el; }}>
+                        {this.createMessagesList()}
                     </div>
 
-                </div>}
+                    <div className="card-footer bg-white position-relative p-2">
+                        {show_emoji && <div className="chat-emoji shadow">
+                            <Picker set='facebook' showPreview={false} onSelect={this.addEmoji} />
+                        </div>}
+                        <div className="d-flex align-items-end gap-2">
+                            <button type="button" className="chat-icon-btn text-secondary" onClick={this.showOrHideEmojis.bind(this)} aria-label="Emoji">
+                                <i className="bi bi-emoji-smile fs-5"></i>
+                            </button>
+                            <textarea className="form-control chat-input" name="message" rows="1" placeholder="Type a message" aria-label="Message"
+                                      value={message} onChange={this.onChange} onKeyDown={this.onKeyDown}></textarea>
+                            <button type="button" className="chat-send" onClick={this.onSubmit} disabled={!message.trim()} aria-label="Send">
+                                <i className="bi bi-send-fill"></i>
+                            </button>
+                        </div>
+                    </div>
+                </>}
             </div>
-
-
-        return result;
-    }
-    execludeCategories() {
-        const ex = ['categories.recent'];
-        return ex;
+        );
     }
     showOrHide() {
         this.setState({ show: !this.state.show })
     }
     render() {
         return (
-            <div >
-                {!this.state.show && <a id="chat_toggle" onClick={this.showOrHide.bind(this)} className="bold align-center" >Chat</a>}
-                {this.state.show && <div id="user_online" style={{ top: "100px" }} >
-                    <div class="title" onClick={this.showOrHide.bind(this)}  style={{ backgroundColor: "black", top: "100px", color: "white" }}>
-                        <span class="chat-icon" ></span>Users
-	        	</div>
-                    
-                    <div class="scroll">
-                        <ul>
+            <div className="chat-dock">
+                {this.state.show_chat_box && this.createChatBox()}
+
+                {this.state.show ? (
+                    <div className="card chat-users shadow-lg">
+                        <div className="card-header chat-header d-flex justify-content-between align-items-center">
+                            <span className="fw-semibold"><i className="bi bi-people-fill me-2"></i>Users</span>
+                            <button type="button" className="chat-icon-btn" onClick={this.showOrHide.bind(this)} aria-label="Hide users">
+                                <i className="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <div className="p-2 border-bottom">
+                            <input type="search" className="form-control form-control-sm rounded-pill" name="search" placeholder="Search users..." aria-label="Search users"
+                                   value={this.state.search} onChange={this.onChange} />
+                        </div>
+                        <ul className="list-group list-group-flush chat-user-list">
                             {this.createUsersList()}
                         </ul>
                     </div>
-                    <div class="search">
-                        <input type="text" name="q" defaultValue="" placeholder="Search users .." />
-                    </div>
-                </div>}
-                {this.state.show_chat_box && this.createChatBox()}
-                 <span className={this.state.show_emoji?"show_emoji":"hide_emoji"}  >
-                    <Picker set='facebook'  style={{ border:"solid 1px black" , position: 'fixed', backgroundColor: "white", bottom: '37px', left: '540px', zIndex: '25' }}  showPreview={false} onSelect={this.addEmoji.bind(this)} />
-                </span>
-
+                ) : (
+                    <button type="button" className="chat-toggle shadow-lg" onClick={this.showOrHide.bind(this)}>
+                        <i className="bi bi-chat-dots-fill me-2"></i>Chat
+                    </button>
+                )}
             </div>
         )
     }

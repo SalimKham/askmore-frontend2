@@ -1,0 +1,159 @@
+.chat-dock {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1040;
+    display: flex;
+    flex-wrap: wrap-reverse;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.chat-dock > * {
+    pointer-events: auto;
+}
+
+.chat-dock .card {
+    border: 0;
+    border-radius: 1rem;
+}
+
+.chat-window {
+    width: min(340px, calc(100vw - 32px));
+}
+
+.chat-users {
+    width: min(260px, calc(100vw - 32px));
+}
+
+.chat-dock .chat-header {
+    background: #111418;
+    color: #fff;
+    border-bottom: 2px solid var(--color-add, #13BE00);
+    border-radius: 1rem 1rem 0 0;
+}
+
+.chat-user-list,
+.chat-messages {
+    height: min(320px, 50vh);
+    overflow-y: auto;
+}
+
+.chat-messages {
+    flex: none;
+    background: #f6f7f9;
+}
+
+.chat-user,
+.chat-icon-btn {
+    border: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.chat-icon-btn {
+    color: inherit;
+    padding: 4px 6px;
+}
+
+.chat-avatar {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+}
+
+.chat-avatar-sm {
+    width: 30px;
+    height: 30px;
+}
+
+.chat-status {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #adb5bd;
+}
+
+.chat-status.online {
+    background: var(--color-add, #13BE00);
+}
+
+.chat-status-badge {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border: 2px solid #fff;
+    box-sizing: content-box;
+}
+
+.chat-message {
+    max-width: 75%;
+}
+
+.chat-bubble {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 1rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.chat-bubble.mine {
+    background: #0f8a00;
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.theirs {
+    background: #fff;
+    border: 1px solid #e3e6ea;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-input {
+    resize: none;
+    border-radius: 1.25rem;
+}
+
+.chat-send,
+.chat-toggle {
+    border: 0;
+    border-radius: 50rem;
+    background: var(--color-add, #13BE00);
+    color: #fff;
+    font-weight: 600;
+}
+
+.chat-send {
+    flex: none;
+    width: 38px;
+    height: 38px;
+}
+
+.chat-send:disabled {
+    opacity: 0.5;
+}
+
+.chat-toggle {
+    padding: 12px 22px;
+}
+
+.chat-emoji {
+    position: absolute;
+    right: calc(100% + 8px);
+    bottom: 0;
+    z-index: 1;
+}
+
+@media (max-width: 767px) {
+    .chat-emoji {
+        right: 0;
+        bottom: 100%;
+        max-width: 100%;
+        max-height: 60vh;
+        overflow: auto;
+    }
+}

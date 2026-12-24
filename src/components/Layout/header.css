@@ -1,0 +1,49 @@
+.app-header .header-panel {
+    background-color: #0f1115;
+    border-bottom: 1px solid #262b33;
+}
+
+.app-header .header-bar {
+    background-color: #0b0c0f;
+    border-bottom: 2px solid var(--color-add, #13BE00);
+}
+
+.app-header .header-title {
+    color: var(--color-add, #13BE00);
+    letter-spacing: 0.08em;
+}
+
+.app-header .user-card {
+    background-color: #181c22;
+    border: 1px solid #262b33;
+    border-radius: 0.75rem;
+}
+
+.app-header .user-avatar {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border: 2px solid var(--color-add, #13BE00);
+}
+
+.app-header .btn-menu {
+    --bs-btn-color: #e6e8eb;
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: #323843;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #232932;
+    --bs-btn-hover-border-color: var(--color-add, #13BE00);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #2b323d;
+    --bs-btn-active-border-color: var(--color-add, #13BE00);
+    --bs-btn-focus-shadow-rgb: 19, 190, 0;
+}
+
+body {
+    margin: 0;
+}
+
+.app-header,
+.app-header .header-bar {
+    margin-top: -20px;
+}

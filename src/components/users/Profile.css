@@ -1,0 +1,38 @@
+.profile-page .profile-card {
+    border: 0;
+    border-radius: 1rem;
+}
+
+.profile-page .profile-photo {
+    width: 128px;
+    height: 128px;
+    object-fit: cover;
+    border: 3px solid var(--color-add, #13BE00);
+}
+
+.profile-page .profile-tabs .nav-link {
+    color: #495057;
+    background: #f1f3f5;
+    border-radius: 50rem;
+    font-weight: 600;
+}
+
+.profile-page .profile-tabs .nav-link.active {
+    color: #fff;
+    background: var(--color-add, #13BE00);
+}
+
+.profile-page .detail {
+    height: 100%;
+    background: #f8f9fa;
+    border-radius: 0.75rem;
+}
+
+.profile-page .detail > i {
+    color: var(--color-add, #13BE00);
+}
+
+.profile-page .accordion-button:not(.collapsed) {
+    color: #0b6b00;
+    background: #eaf9e7;
+}

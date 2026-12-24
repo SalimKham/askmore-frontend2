@@ -6,7 +6,7 @@ const initialState = {
     list: null,
     total:0,
     selected: null,
-    subjects: {}
+    subjects: []
 };
 
 

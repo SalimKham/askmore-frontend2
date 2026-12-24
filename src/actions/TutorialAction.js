@@ -108,7 +108,7 @@ export const getAllTutorials = (subject,page, range) => async dispatch => {
     try {
         if (!subject|| subject==='')
             subject = 0;
-       const res =  await axios.get("/api/tutorial/all/"+subject+"/"+page+"/"+range);
+       const res =  await axios.get("/api/tutorial/all?subject="+subject+"&page="+page+"&size="+range);
       
        dispatch({
         type: GET_ALL_TUTORIALS,
