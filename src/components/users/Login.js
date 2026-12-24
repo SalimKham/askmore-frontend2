@@ -13,6 +13,7 @@ class Login extends Component {
         }
         this.onChange = this.onChange.bind(this);
         this.onSubmit = this.onSubmit.bind(this);
+        this.loginAs = this.loginAs.bind(this);
     }
 
     onChange(e) {
@@ -28,6 +29,10 @@ class Login extends Component {
         this.props.login(loginRequest, this.props.history);
 
 
+    }
+    loginAs(username, password) {
+        this.setState({ username, password, errors: {} });
+        this.props.login({ username, password }, this.props.history);
     }
     componentWillReceiveProps(nextProps) {
         if (nextProps.security.validToken) {
@@ -75,6 +80,16 @@ class Login extends Component {
                                         <Link to="/" className="btn btn-link text-secondary text-decoration-none">Cancel</Link>
                                     </div>
                                 </form>
+
+                                <div className="text-center small mt-3">
+                                    <span className="text-muted">Demo access:</span>
+                                    <button type="button" className="btn btn-link btn-sm" onClick={() => this.loginAs("teacher", "admin")}>
+                                        Log in as teacher
+                                    </button>
+                                    <button type="button" className="btn btn-link btn-sm" onClick={() => this.loginAs("admin", "admin")}>
+                                        Log in as admin
+                                    </button>
+                                </div>
 
                                 <hr />
                                 <p className="text-center small mb-0">
