@@ -23,7 +23,7 @@
 
   </div>
 
-    
+
 </body>
 <FOOTER>
 
@@ -33,12 +33,16 @@
                   
                    <div class="clear"></div>
               
-               <div id="love">
-                   <p style="color: white;font-weight: bold;">All copyrigths reserved  ASK MORE 2022</p>
+               <div id="love"  class="text-white">
+                   ©AskMore <span id="year" class="text-white"></span> All rights reserved.
                </div>
            </div>
      
 </FOOTER>
+
+  <script>
+      document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
 
 <script
   src="https://code.jquery.com/jquery-3.6.0.min.js"

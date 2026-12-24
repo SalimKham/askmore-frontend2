@@ -2,10 +2,10 @@
 import { UPDATE_USER_STATE, GET_FIELD_LIST, UPDATE_FIELD_STATE, ADD_FIELD, ADD_SUBJECT, GET_SUBJECT_LIST, UPDATE_SUBJECT_STATE } from '../actions/types';
 import { GET_USERS_LIST } from '../actions/types';
 const initialState = {
-    userList: {},
-    groupeList: {},
-    fieldList: {},
-    subjectList: {}
+    userList: [],
+    groupeList: [],
+    fieldList: [],
+    subjectList: []
 };
 
 
